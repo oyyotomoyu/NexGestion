@@ -40,8 +40,10 @@ func InitRouter(router *http.ServeMux, users *system.UserService, attendance *sy
 		return requireAuth(auth, withRequestLogger(logService, handler))
 	}
 	RegisterGeneralAffairsRoutes(router, generalAffairs, users, protected, authenticated)
-	router.HandleFunc("GET /api/auth/me", protected("users.read", me(users)))
-	router.HandleFunc("POST /api/auth/logout", protected("users.read", logout(auth)))
+	// Every signed-in user may read their own profile and sign out, whatever
+	// roles they hold; requiring users.read here locked out new role-less users.
+	router.HandleFunc("GET /api/auth/me", authenticated(me(users)))
+	router.HandleFunc("POST /api/auth/logout", authenticated(logout(auth)))
 	router.HandleFunc("GET /api/users", protected("users.read", listUsers(users)))
 	router.HandleFunc("POST /api/users", protected("users.manage", createUser(users, security)))
 	router.HandleFunc("GET /api/users/{id}", protected("users.read", getUser(users)))

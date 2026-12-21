@@ -10,6 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	// Embed the IANA time zone database so time.LoadLocation("Asia/Taipei")
+	// works on hosts without system zone data (e.g. Windows, minimal containers).
+	_ "time/tzdata"
 
 	"nexgestion/server/apis"
 	applogs "nexgestion/server/logs"
